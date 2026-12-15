@@ -63,11 +63,11 @@ function next(){if(t<3)return go(i,t+1);data['d'+i]=true;save();if(i<2)return go
 $('#size').onclick=()=>document.body.style.setProperty('--size',[21,24,18][sz=(sz+1)%3]+'px')
 $('#export').onclick=()=>{let x=document.createElement('a');x.href=URL.createObjectURL(new Blob([D.map(([v,s],k)=>'1 John 1:'+v+' — '+s+'\n'+(data[k]||'')).join('\n\n')],{type:'text/plain'}));x.download='1-John-1-notes.txt';x.click();setTimeout(()=>URL.revokeObjectURL(x.href),1000)}
 function show(h,m){$('#heading').textContent=h;$('#message').textContent=m;$('dialog').showModal()}
-const firebaseConfig = null;
+const firebaseConfig = {"apiKey":"AIzaSyCMEOz-Sik0RJ22tr3wskUI5IbAFSZCnl8","authDomain":"abide-bible-study.firebaseapp.com","projectId":"abide-bible-study","appId":"1:442770011759:web:9e06d98dcc3a671e117f9a"};
 const login=$('#login')
 load()
 async function init(){
-if(!firebaseConfig){login.textContent='Guest mode';login.title='About guest mode';return}
+
 login.disabled=true
 try{
 const root='https://www.gstatic.com/firebasejs/13.5.1/'
@@ -77,9 +77,9 @@ auth=api.getAuth(app.initializeApp(firebaseConfig))
 api.onAuthStateChanged(auth,u=>{user=u;uid=u?u.uid:'guest';login.textContent=u?'Sign out · '+(u.displayName?.split(' ')[0]||'Google'):'Sign in with Google';login.disabled=false;load()})
 }catch{login.disabled=false;auth=null}}
 login.onclick=async()=>{
-if(!auth)return show('About guest mode',firebaseConfig?'Check your internet connection and reload.':'All three lessons are available. Notes stay in this browser. Download a copy before switching devices. Google sign-in is pending setup.')
-try{if(user)await api.signOut(auth);else await api.signInWithPopup(auth,new api.GoogleAuthProvider())}
-catch(e){show('Could not change account',e.code==='auth/popup-blocked'?'Allow pop-ups and try again.':'Please try again. '+(e.code||''))}}
+if(!auth)return show('Google sign-in could not load','Check your internet connection and reload the page. You can continue as a guest.')
+try{if(user)await api.signOut(auth);else {const provider=new api.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await api.signInWithPopup(auth,provider)}}
+catch(e){if(e.code==='auth/popup-closed-by-user')return;show('Could not change account',e.code==='auth/popup-blocked'?'Allow pop-ups and try again.':'Please try again. '+(e.code||''))}}
 init()
 </script></html>
 
