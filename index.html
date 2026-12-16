@@ -110,6 +110,11 @@ body:has(#passages[open]){overflow:hidden}
 #stack .fit::after{content:'';position:absolute;inset:0}
 #stack .pending::before{content:'…';position:absolute;left:48%;top:12px;z-index:1;color:#48665d}
 .passageHead{padding-inline:16px;border-bottom:1px solid #e2e9e6}
+.verseActions:not(:empty){display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0 48px}
+.verseActions button{display:flex;align-items:center;gap:8px;text-align:left;color:#115448;border:1px solid #bdd7cc;background:#e7f2eb;padding:7px 12px;min-height:42px}
+.verseActions button:hover,.verseActions button:active{background:#d4e9dc}
+.verseActions svg{flex:none}
+@media(max-width:745px){.verseActions:not(:empty){margin-left:0}}
 </style></head>
 <body><header><button class="brand" onclick="location.hash=''"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#17594e" stroke-width="2" aria-hidden="true"><path d="M16 29Q10 24 2 25V9Q9 8 16 13Q23 8 30 9V25Q21 24 16 29V13"/><path stroke="#bd8535" d="M16 1V8M6 2L10 6M26 2L22 6"/></svg>Abide</button><button id="back" hidden></button><button disabled id="login">Google</button><button id="save" hidden><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></header>
 <div class="bar"><div class="controls"><div class="tools"><nav id="langs" aria-label="Language / Язык"><button title="English">Eng</button><button title="Русский">Rus</button><button>Both</button></nav><div id="mode" hidden><button id="all">All</button><button id="one">1</button></div><div id="sizes"><button id="smaller" aria-label="Decrease font size">−</button><button id="bigger" aria-label="Increase font size">+</button></div></div></div><div role="alert" id="warn"></div></div>
@@ -163,7 +168,7 @@ function modes(){
 }
 $('#one').onclick=()=>view(true);$('#all').onclick=()=>view(false)
 let touch
-$('#questions').ontouchstart=e=>{touch=single&&e.touches.length===1&&!e.target.closest('textarea,a')?e.touches[0]:null}
+$('#questions').ontouchstart=e=>{touch=single&&e.touches.length===1&&!e.target.closest('textarea,a,button')?e.touches[0]:null}
 $('#questions').ontouchend=e=>{if(!touch)return;let end=e.changedTouches[0],dx=end.clientX-touch.clientX,dy=end.clientY-touch.clientY;touch=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))jump(index+(dx<0?1:-1))}
 window.addEventListener('keydown',e=>{if($('#passages').open||page!=='work'||!single||e.target.matches('textarea,input,select')||e.altKey||e.ctrlKey||e.metaKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();jump(index+(e.key==='ArrowRight'?1:-1))}})
 window.addEventListener('scroll',()=>{if(page!=='work'||single||!fields.length)return;if(innerHeight+scrollY>=document.documentElement.scrollHeight-1){index=fields.length-1;controls();return}let pos=fields.findIndex(f=>f.el.getBoundingClientRect().bottom>100);if(pos>=0&&index!==pos){index=pos;controls()}},{passive:true})
@@ -291,12 +296,26 @@ function showText(ref){
  if(!popup.open)popup.showModal();fitPassages();stack.scrollTop=0
 }
 function linkPassage(a,ref,caption){
- a.href='#passages'
+ if(a.tagName==='A')a.href='#passages'
  a.setAttribute('aria-haspopup','dialog')
  a.title=a.ariaLabel=caption+' · '+versions.value.replaceAll(';',' / ')
  a.onclick=e=>{e.preventDefault();showText(ref)}
 }
-function linkQuestion(span,q,l){
+function addVerseButtons(row,refs){
+ row.replaceChildren()
+ for(const ref of refs){
+  const btn=document.createElement('button')
+  btn.type='button'
+  const label=!ref.includes(':')?tr('Read chapter','Читать главу'): /[-,]/.test(ref)?tr('Read full verses','Читать стихи полностью'):tr('Read full verse','Читать стих полностью')
+  const title=label+' · '+tr(ref,ref.replace('1 Corinthians','1 Коринфянам').replace('Genesis','Бытие').replace(book.en,book.ru))
+  const icon=chapterLink.querySelector('svg').cloneNode(true)
+  icon.setAttribute('width','18');icon.setAttribute('height','18')
+  btn.append(icon,title)
+  linkPassage(btn,ref,title)
+  row.append(btn)
+ }
+}
+function linkQuestion(span,q,l,refs){
  const citations=/(?:(1\s*(?:Cor(?:inthians)?|Кор(?:инфянам)?)\.?|Gen(?:esis)?\.?|Быт(?:ие)?\.?)\s+(\d+)(?::(\d+(?:\s*[-–—,]\s*\d+)*))?|(\d+):(\d+(?:\s*[-–—,]\s*\d+)*)|(?:^|(?<![\p{L}\d]))(?:verses?|vv?\.?|ст\.|стих(?:ом|и|ах|а)?)\s*(\d+(?:\s*[-–—,]\s*\d+)*))/giu
  let end=0
  for(const m of q.matchAll(citations)){
@@ -305,6 +324,7 @@ function linkQuestion(span,q,l){
   const verse=m[3]||m[5]||m[6]
   const ref=name+' '+ch+(verse?':'+verse.replace(/\s/g,'').replace(/[–—]/g,'-'):'')
   const a=document.createElement('a')
+  refs.add(ref)
   a.textContent=m[0];a.className='citation'
   linkPassage(a,ref,l?ref.replace('1 Corinthians','1 Коринфянам').replace('Genesis','Бытие').replace(book.en,book.ru):ref)
   span.append(q.slice(end,m.index),a);end=m.index+m[0].length
@@ -338,7 +358,7 @@ function language(){
  lib.innerHTML='<small>'+tr('Choose a chapter','Выберите главу')+'</small><h1>'+title(book)+'</h1><div class="tiles"></div>'
  questions.forEach((list,i)=>{const b=document.createElement('button'),done=list.filter((_,j)=>read(key(i,j)).trim()).length;b.className='tile';b.innerHTML='<strong>'+chName(i)+'</strong><i>'+tr('Answered','Ответы')+' '+done+' / '+list.length+'</i><progress value="'+done+'" max="'+list.length+'"></progress>';b.onclick=()=>gotoChapter(i);$('.tiles').append(b)});return}
  modes();controls()
- fields.forEach(({text,t},i)=>{text.replaceChildren();questions[chapter][i].forEach((q,l)=>{if(l!==lang&&lang!==2)return;const span=document.createElement('span');span.lang=l?'ru':'en';linkQuestion(span,q,l);text.append(span)});t.placeholder=['Your answer…','Ваш ответ…','Your answer / Ваш ответ…'][lang];if(!t.parentElement.hidden)grow(t)})
+ fields.forEach(({text,t},i)=>{text.replaceChildren();const refs=new Set();questions[chapter][i].forEach((q,l)=>{if(l!==lang&&lang!==2)return;const span=document.createElement('span');span.lang=l?'ru':'en';linkQuestion(span,q,l,refs);text.append(span)});addVerseButtons(t.previousElementSibling,refs);t.placeholder=['Your answer…','Ваш ответ…','Your answer / Ваш ответ…'][lang];if(!t.parentElement.hidden)grow(t)})
 }
 function render(){
  const [slug,ch]=location.hash.slice(1).split('/')
@@ -349,7 +369,7 @@ function render(){
  index=Math.min(questions[chapter].length-1,Number(read('abide.at.'+book.id+'.'+chapter))||0)
  
  questions[chapter].forEach((pair,i)=>{
- const el=document.createElement('article');el.innerHTML='<label for="q'+i+'"><span class="num">'+(i+1)+'</span><span></span></label><textarea rows="3" id="q'+i+'" dir="auto"></textarea>'
+ const el=document.createElement('article');el.innerHTML='<label for="q'+i+'"><span class="num">'+(i+1)+'</span><span></span></label><div class="verseActions"></div><textarea rows="3" id="q'+i+'" dir="auto"></textarea>'
  const t=el.querySelector('textarea'),text=el.querySelector('label').lastElementChild
  t.value=read(key(chapter,i));t.oninput=()=>{write(key(chapter,i),t.value);grow(t)}
  el.hidden=single&&i!==index;fields.push({el,text,t});$('#questions').append(el)
@@ -378,6 +398,7 @@ try{if(user)await api.signOut(auth);else{let provider=new api.GoogleAuthProvider
 catch(e){if(e.code!=='auth/popup-closed-by-user')alert(tr('Sign-in error ','Ошибка входа ')+(e.code||''))}}
 init()
 </script></body></html>
+
 
 
 
