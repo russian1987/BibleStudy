@@ -77,12 +77,12 @@ header{padding:9px 0 4px;gap:6px}header:has(#back:not([hidden])) .brand{display:
 }
 .citation{color:#09685b;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:bold;white-space:nowrap}
 .citation:hover{color:#914911}
-.reader{display:flex;align-items:center;background:#17594e;border-radius:10px;color:white;flex-shrink:0}
-#readChapter{display:grid;place-items:center;width:39px;height:38px;color:white}
-#versions{height:34px;border:0;border-left:1px solid #ffffff50;border-radius:0;background:transparent;color:white;font:600 calc(13px + var(--delta)) system-ui;padding:0 2px;cursor:pointer}
-#versions option{background:white;color:#193733}
+
+
+
+
 #slider{min-width:0;flex:1;width:0}
-@media(max-width:445px){#scrub{gap:4px}#scrub button{width:34px;flex:none}#readChapter{width:34px}#scrub output{min-width:0;white-space:nowrap}#slider{margin:0}}
+@media(max-width:445px){#scrub{gap:4px}#scrub button{width:34px;flex:none}#scrub output{min-width:0;white-space:nowrap}#slider{margin:0}}
 @media(max-width:380px){#scrub{margin-inline:-2.5%}#scrub output{letter-spacing:-.6px}}
 body:has(#passages[open]){overflow:hidden}
 #passages{padding:0;border:0;border-radius:18px;width:min(700px,96vw);max-width:96vw;max-height:92dvh;background:#faf8f6;color:#163c35;box-shadow:0 15px 60px #001d2440}
@@ -115,24 +115,32 @@ body:has(#passages[open]){overflow:hidden}
 
 
 
-#readChapter{display:flex;width:auto;justify-content:center;align-items:center;gap:8px;padding:0 12px;text-decoration:none;font:600 calc(14px + var(--delta)) system-ui}
-#readChapter:hover{background:#ffffff18;border-radius:10px 0 0 10px}
-#versions{padding-inline:8px}
+
+
+
 @media(max-width:650px){
  #scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 7px}
- .reader{grid-column:1/-1}
- #readChapter{flex:1;padding:0 4px}
+
+
  #slider{width:100%;margin:0}
- article{scroll-margin-top:100px}
+ article{scroll-margin-top:60px}
+}
+#readChapter{margin-left:auto;flex:none;background:#17594e;color:white;min-height:36px;padding:4px 12px}
+#readChapter:hover{background:#10463e}
+#readChapter:not([hidden])+#login{margin-left:0;flex:none}
+@media(max-width:500px){
+ header:has(#readChapter:not([hidden])){gap:5px}
+ #readChapter,#readChapter:not([hidden])+#login{font-size:clamp(12px,calc(13px + var(--delta)),16px);padding:4px 8px}
+ #back{min-width:0;overflow-wrap:anywhere}
 }
 </style></head>
-<body><header><button class="brand" onclick="location.hash=''"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#17594e" stroke-width="2" aria-hidden="true"><path d="M16 29Q10 24 2 25V9Q9 8 16 13Q23 8 30 9V25Q21 24 16 29V13"/><path stroke="#bd8535" d="M16 1V8M6 2L10 6M26 2L22 6"/></svg>Abide</button><button id="back" hidden></button><button disabled id="login">Google</button><button id="save" hidden><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></header>
+<body><header><button class="brand" onclick="location.hash=''"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#17594e" stroke-width="2" aria-hidden="true"><path d="M16 29Q10 24 2 25V9Q9 8 16 13Q23 8 30 9V25Q21 24 16 29V13"/><path stroke="#bd8535" d="M16 1V8M6 2L10 6M26 2L22 6"/></svg>Abide</button><button id="back" hidden></button><button id="readChapter" hidden>Read</button><button disabled id="login">Google</button><button id="save" hidden><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></header>
 <div class="bar"><div class="controls"><div class="tools"><nav id="langs" aria-label="Language / Язык"><button title="English">Eng</button><button title="Русский">Rus</button><button>Both</button></nav><div id="mode" hidden><button id="all">All</button><button id="one">1</button></div><div id="sizes"><button id="smaller" aria-label="Decrease font size">−</button><button id="bigger" aria-label="Increase font size">+</button></div></div></div><div role="alert" id="warn"></div></div>
 <main><section id="library"></section><div id="work" hidden>
 
-<div id="scrub"><div class="reader"><a id="readChapter"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21"/></svg><span></span></a><select id="versions"><option value="NIV;ESV;RUSV">All 3</option><option>NIV</option><option>ESV</option><option value="RUSV">Син.</option></select></div><button id="prev">←</button><input id="slider" type="range" min="1" step="1"><output for="slider"></output><button id="next">→</button></div>
+<div id="scrub"><button id="prev">←</button><input id="slider" type="range" min="1" step="1"><output for="slider"></output><button id="next">→</button></div>
 <div id="questions"></div><button id="nextChapter" hidden></button></div></main>
-<dialog id="passages" aria-labelledby="passageTitle">
+<dialog id="passages" aria-labelledby="passageTitle"><select hidden id="versions"><option value="NIV;ESV;RUSV">All 3</option><option>NIV</option><option>ESV</option><option value="RUSV">Син.</option></select>
 <div class="passageHead"><strong id="passageTitle"></strong><button id="toStudy" hidden></button><button id="dismiss" autofocus>×</button></div>
 <div id="shortcuts"></div><div id="stack"></div>
 </dialog>
@@ -184,7 +192,9 @@ window.addEventListener('keydown',e=>{if($('#passages').open||page!=='work'||!si
 window.addEventListener('scroll',()=>{if(page!=='work'||single||!fields.length)return;if(innerHeight+scrollY>=document.documentElement.scrollHeight-1){index=fields.length-1;controls();return}let pos=fields.findIndex(f=>f.el.getBoundingClientRect().bottom>100);if(pos>=0&&index!==pos){index=pos;controls()}},{passive:true})
 function warning(){if(!storageOK)$('#warn').textContent=tr('Storage unavailable. Download your answers before leaving.','Сохранение недоступно. Скачайте ответы перед выходом.')}
 function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+3+'px'}
-function account(){login.textContent=user?tr('Sign out','Выйти')+' · '+(user.displayName?.split(' ')[0]||'Google'):tr('Sign in with Google','Войти через Google')}
+const compactHeader=matchMedia('(max-width:500px)')
+compactHeader.onchange=()=>account()
+function account(){login.title=user?tr('Sign out','Выйти')+' · '+(user.displayName?.split(' ')[0]||'Google'):tr('Sign in with Google','Войти через Google');login.textContent=compactHeader.matches&&page==='work'?(user?tr('Sign out','Выйти'):tr('Sign in','Войти')):login.title;login.ariaLabel=login.title}
 const cover='<span class="cover"><svg viewBox="0 0 100 130" stroke="#edd39c" fill="none" stroke-width="1.3" aria-hidden="true"><rect x="5" y="4" width="90" height="122" rx="34"/><circle cx="50" cy="64" r="21"/><path d="M50 27v49M36 44h28M12 75Q36 60 50 76Q64 60 88 75M15 82Q36 68 50 84Q64 68 85 82M50 84v16"/></svg></span>'
 let points=Math.max(-3,Math.min(6,Number(read('abide.font.points')||'-1')))
 function adjustFont(step){
@@ -332,7 +342,7 @@ function reader(){
  if(page!=='work')return
  versions.ariaLabel=versions.title=tr('Bible translations for chapters and references','Переводы Библии для глав и ссылок')
  versions.options[0].text=tr('All 3','Все 3')
- chapterLink.querySelector('span').textContent=tr('Read chapter','Читать главу')
+ chapterLink.textContent=tr('Read','Читать')
  linkPassage(chapterLink,book.en+' '+(chapter+1),tr('Read full chapter','Читать всю главу')+' · '+title(book)+' '+(chapter+1))
 }
 
@@ -345,7 +355,7 @@ function language(){
  $('#save').ariaLabel=$('#save').title=tr('Download answers','Скачать ответы')
  document.querySelectorAll('#langs button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===lang);b.onclick=()=>{if(lang===i)return;lang=i;write('abide.lang',i);language();if(page==='work'&&!single&&index)fields[index].el.scrollIntoView()}})
  const lib=$('#library'),back=$('#back')
- $('#save').hidden=!book;$('#mode').hidden=page!=='work';lib.hidden=page==='work';$('#work').hidden=page!=='work';back.hidden=!book
+ chapterLink.hidden=page!=='work';$('#save').hidden=!book;$('#mode').hidden=page!=='work';lib.hidden=page==='work';$('#work').hidden=page!=='work';back.hidden=!book
  back.onclick=()=>{location.hash=page==='work'?book.id:''}
  back.textContent='← '+(page==='work'?title(book)+'  /  '+chName(chapter):tr('Books','Книги'))
  if(page==='home'){
@@ -395,6 +405,7 @@ try{if(user)await api.signOut(auth);else{let provider=new api.GoogleAuthProvider
 catch(e){if(e.code!=='auth/popup-closed-by-user')alert(tr('Sign-in error ','Ошибка входа ')+(e.code||''))}}
 init()
 </script></body></html>
+
 
 
 
