@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1 John · Abide</title><meta name="theme-color" content="#faf9f5">
+<title>Abide Bible Study</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Abide">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#faf9f5">
 <meta name="author" content="Questions by David E. Pratte">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#163d38;font:calc(16px + var(--delta))/1.5 system-ui,sans-serif}
@@ -187,7 +193,7 @@ html.custom body,html.custom body *:not(#faces button){font-family:var(--face)!i
 </style></head>
 <body><header><button class="brand" onclick="location.hash=''"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#17594e" stroke-width="2" aria-hidden="true"><path d="M16 28Q10 24 2 25V5Q9 4 16 8Q23 4 30 5V25Q22 24 16 28V8"/><path stroke="#bd8535" d="M23 10V21M19.5 14H26.5"/></svg>Abide</button><button id="back" hidden></button><button id="readChapter" hidden>Read</button><button id="save" hidden><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button><button disabled id="login">Google</button></header>
 <div class="bar"><div class="controls"><div class="tools"><nav id="langs" aria-label="Language / Язык"><button title="English">Eng</button><button title="Русский">Rus</button><button>Both</button></nav><div id="mode" hidden><button id="all">All</button><button id="one">1</button></div><div id="sizes"><button id="fnt" aria-haspopup="dialog" aria-controls="fonts">Fnt</button><button id="smaller" aria-label="Decrease font size">−</button><button id="bigger" aria-label="Increase font size">+</button></div></div></div><div role="alert" id="warn"></div></div>
-<main><section id="library"></section><div id="work" hidden>
+<main><button hidden id="installApp" style="background:var(--chosen);width:100%;margin-top:12px">Install Abide</button><section id="library"></section><div id="work" hidden>
 
 <div id="scrub"><button id="prev">←</button><input id="slider" type="range" min="1" step="1"><output for="slider"></output><button id="next">→</button></div>
 <div id="questions"></div><button id="nextChapter" hidden></button></div></main>
@@ -438,7 +444,27 @@ function reader(){
  linkPassage(chapterLink,book.en+' '+(chapter+1),tr('Read full chapter','Читать всю главу')+' · '+title(book)+' '+(chapter+1))
 }
 
+let installPrompt=null
+const installButton=$('#installApp')
+function syncInstall(){
+ installButton.hidden=!installPrompt||page!=='home'||matchMedia('(display-mode: standalone)').matches
+ installButton.textContent=tr('Install Abide','Установить Abide')
+}
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();installPrompt=e;syncInstall()
+})
+window.addEventListener('appinstalled',()=>{installPrompt=null;syncInstall()})
+installButton.onclick=async()=>{
+ const prompt=installPrompt
+ if(!prompt)return
+ installPrompt=null;syncInstall()
+ await prompt.prompt()
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(e=>console.warn('Offline setup failed',e))
+}
 function language(){
+ syncInstall()
  reader()
  $('#fontTitle').textContent=fontButton.title=fontButton.ariaLabel=tr('Choose font','Выберите шрифт')
  $('#closeFont').ariaLabel=tr('Close','Закрыть')
@@ -501,6 +527,7 @@ try{if(user)await api.signOut(auth);else{let provider=new api.GoogleAuthProvider
 catch(e){if(e.code!=='auth/popup-closed-by-user')alert(tr('Sign-in error ','Ошибка входа ')+(e.code||''))}}
 init()
 </script></body></html>
+
 
 
 
