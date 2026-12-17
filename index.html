@@ -106,7 +106,9 @@ body:has(#passages[open]){overflow:hidden}
 #shortcuts{padding:7px 12px;gap:4px}
 #shortcuts button{flex:1;min-width:0;min-height:38px;padding:0 2px;background:#e9ede7;font-size:clamp(12px,calc(14px + var(--delta)),5vw)}
 
-#toStudy{padding:4px 12px;min-height:38px;margin-left:auto;font-size:clamp(12px,calc(14px + var(--delta)),4.5vw)}
+#fullChapter{flex:none;white-space:nowrap}
+.passageHead strong{overflow-wrap:anywhere}
+#fullChapter,#toStudy{padding:4px 12px;min-height:38px;margin-left:auto;font-size:clamp(12px,calc(14px + var(--delta)),4.5vw)}
 .passageHead strong{min-width:0;font-size:min(calc(22px + var(--delta)),6vw)}
 #dismiss{flex:none}
 #stack{overflow-y:auto;overscroll-behavior:contain;min-height:0}
@@ -148,7 +150,7 @@ body:has(#passages[open]){overflow:hidden}
 :root{--control:#f0f3ef;--chosen:#cbead6;--ink:#193c32}
 #langs,#mode{background:var(--control)}
 :is(#langs,#mode,#sizes,#scrub,#shortcuts) button,
-:is(#readChapter,#login,#save,#toStudy,#dismiss,#nextChapter),#stack .expand{
+:is(#readChapter,#login,#save,#fullChapter,#toStudy,#dismiss,#nextChapter),#stack .expand{
  background:var(--control);color:var(--ink);border:0;border-radius:9px;
  transition:background-color .12s; -webkit-tap-highlight-color:transparent
 }
@@ -191,7 +193,7 @@ html.custom body,html.custom body *:not(#faces button){font-family:var(--face)!i
 <div id="questions"></div><button id="nextChapter" hidden></button></div></main>
 <dialog id="fonts" aria-labelledby="fontTitle"><div><strong id="fontTitle"></strong><button id="closeFont">×</button></div><section id="faces"></section></dialog>
 <dialog id="passages" aria-labelledby="passageTitle"><select hidden id="versions"><option value="NIV;ESV;RUSV">All 3</option><option>NIV</option><option>ESV</option><option value="RUSV">Син.</option></select>
-<div class="passageHead"><strong id="passageTitle"></strong><button id="toStudy" hidden></button><button id="dismiss" autofocus>×</button></div>
+<div class="passageHead"><strong id="passageTitle"></strong><button id="fullChapter" hidden>Full Chapter</button><button id="toStudy" hidden></button><button id="dismiss" autofocus>×</button></div>
 <div id="shortcuts"></div><div id="stack"></div>
 </dialog>
 <script>
@@ -348,6 +350,14 @@ function showText(ref){
  $('#passageTitle').textContent=lang===1?ref.replace('1 John','1 Иоанна').replace('Genesis','Бытие').replace('1 Corinthians','1 Коринфянам'):ref
  $('#dismiss').ariaLabel=tr('Close','Закрыть')
  stack.replaceChildren()
+ const fullChapter=$('#fullChapter')
+ fullChapter.hidden=!ref.includes(':')
+ fullChapter.textContent=tr('Full Chapter','Вся глава')
+ fullChapter.onclick=()=>{
+  jumps.replaceChildren()
+  showText(ref.split(':')[0])
+  $('#dismiss').focus()
+ }
  const study=$('#toStudy')
  study.hidden=ref!==book.en+' '+(chapter+1)
  study.textContent=tr('Questions','Вопросы')+' →'
@@ -491,6 +501,7 @@ try{if(user)await api.signOut(auth);else{let provider=new api.GoogleAuthProvider
 catch(e){if(e.code!=='auth/popup-closed-by-user')alert(tr('Sign-in error ','Ошибка входа ')+(e.code||''))}}
 init()
 </script></body></html>
+
 
 
 
